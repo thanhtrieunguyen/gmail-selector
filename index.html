@@ -1,1118 +1,2007 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f5f7fb">
+<meta name="theme-color" content="#f7f6f3" id="themeColorMeta">
 <title>Gmail Account Selector</title>
-
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='white'/%3E%3Cpath d='M7 36V13l17 13 17-13v23' fill='none' stroke='%23EA4335' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M7 14v22' stroke='%234285F4' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M41 14v22' stroke='%2334A853' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
-
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141413'/%3E%3Cpath d='M7 22V10l9 7 9-7v12' fill='none' stroke='%23f7f6f3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='10' r='2.5' fill='%23d93025'/%3E%3C/svg%3E">
 <style>
 :root {
   color-scheme: light;
-  --bg: #f5f7fb;
-  --panel: #ffffff;
-  --panel2: #f0f3f8;
-  --text: #202124;
-  --muted: #687386;
-  --border: #e2e7ef;
-  --accent: #1a73e8;
-  --accent-soft: #e8f0fe;
-  --danger: #d93025;
-  --shadow: 0 10px 35px rgba(30,50,80,.07);
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --surface-hover: #f3f2ee;
+  --surface-subtle: #efeee9;
+  --border: #e5e3dc;
+  --border-strong: #d0cdc4;
+  --ink: #141413;
+  --ink-secondary: #68665f;
+  --ink-muted: #9a988f;
+  --primary-bg: #141413;
+  --primary-ink: #ffffff;
+  --primary-hover: #2b2b28;
+  --brand: #d93025;
+  --danger: #c62828;
+  --danger-soft: rgba(198, 40, 40, 0.08);
+  --focus-ring: 0 0 0 3px rgba(20, 20, 19, 0.12);
+  --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04);
+  --shadow-modal: 0 20px 50px rgba(20, 20, 19, 0.14), 0 1px 3px rgba(20, 20, 19, 0.06);
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 7px;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #11151c;
-  --panel: #1b222d;
-  --panel2: #252e3b;
-  --text: #e8edf5;
-  --muted: #a5b0c0;
-  --border: #344052;
-  --accent: #8ab4f8;
-  --accent-soft: #263b58;
-  --danger: #ff8a80;
-  --shadow: 0 10px 35px rgba(0,0,0,.2);
+  --bg: #0e0e10;
+  --surface: #161619;
+  --surface-hover: #1e1e22;
+  --surface-subtle: #232328;
+  --border: #27272c;
+  --border-strong: #3a3a42;
+  --ink: #f2f2ef;
+  --ink-secondary: #9898a0;
+  --ink-muted: #62626a;
+  --primary-bg: #f2f2ef;
+  --primary-ink: #0e0e10;
+  --primary-hover: #dcdcd7;
+  --brand: #f26157;
+  --danger: #ff6b6b;
+  --danger-soft: rgba(255, 107, 107, 0.12);
+  --focus-ring: 0 0 0 3px rgba(242, 242, 239, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--border);
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
-body {
+html, body {
   margin: 0;
+  padding: 0;
+}
+
+body {
   background: var(--bg);
-  color: var(--text);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
 }
 
 button, input {
   font: inherit;
+  color: inherit;
 }
 
 button {
   cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
 }
 
-.container {
-  width: min(720px, calc(100% - 32px));
-  margin: 42px auto 60px;
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-.header {
+.shell {
+  width: min(580px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+/* Top Bar */
+.topbar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 26px;
-  gap: 15px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
+  min-width: 0;
 }
 
-.logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
   display: grid;
   place-items: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
 }
 
-.logo svg {
-  width: 29px;
-  height: 29px;
+.brand-mark svg {
+  width: 18px;
+  height: 18px;
 }
 
-h1 {
-  font-size: 20px;
+.brand-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-title h1 {
   margin: 0;
-  letter-spacing: -.4px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
-.subtitle {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 2px;
+.brand-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+  padding: 1px 6px;
+  border-radius: 99px;
 }
 
-.icon-button,
-.button {
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Segmented Navigation */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-subtle);
   border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
-  border-radius: 10px;
-  padding: 9px 13px;
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 2px;
 }
 
-.icon-button {
-  width: 42px;
-  height: 42px;
-  font-size: 19px;
+.seg-btn {
+  padding: 5px 11px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: color 0.15s, background 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
 }
 
-.button:hover,
-.icon-button:hover {
-  border-color: var(--accent);
+.seg-btn:hover {
+  color: var(--ink);
 }
 
-.button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
-  font-weight: 650;
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
 }
 
-.button.danger {
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Main Frame */
+.frame {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* Search Bar */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.search-bar svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--ink);
+  padding: 0;
+}
+
+.search-input:focus-visible {
+  box-shadow: none;
+}
+
+.search-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.search-clear {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  transition: background 0.12s, color 0.12s;
+}
+
+.search-clear:hover {
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 5px;
+  padding: 4px 6px;
+  min-width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Account Launcher List */
+.launcher-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s ease;
+  position: relative;
+}
+
+.account-row:last-child {
+  border-bottom: none;
+}
+
+.account-row:hover,
+.account-row:focus-visible {
+  background: var(--surface-hover);
+}
+
+.account-row:focus-visible {
+  box-shadow: inset 2px 0 0 var(--ink);
+}
+
+.dot-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  letter-spacing: -0.02em;
+}
+
+.account-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.email-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.email-text {
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.email-domain {
+  color: var(--ink-secondary);
+  font-weight: 400;
+}
+
+.label-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 1px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.copy-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  opacity: 0;
+  transition: opacity 0.12s, background 0.12s, color 0.12s;
+}
+
+.account-row:hover .copy-btn,
+.account-row:focus-within .copy-btn,
+.copy-btn:focus-visible {
+  opacity: 1;
+}
+
+.copy-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.copy-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.open-arrow {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-muted);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.account-row:hover .open-arrow {
+  color: var(--ink);
+  transform: translate(1.5px, -1.5px);
+}
+
+/* Empty State */
+.empty-state {
+  padding: 36px 24px 32px;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  color: var(--ink-secondary);
+}
+
+.empty-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.empty-title {
+  margin: 0 0 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.empty-desc {
+  margin: 0 auto 20px;
+  max-width: 340px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.quick-start-form {
+  display: flex;
+  gap: 8px;
+  max-width: 420px;
+  margin: 0 auto 14px;
+}
+
+.text-link-btn {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-strong);
+  transition: color 0.15s;
+}
+
+.text-link-btn:hover {
+  color: var(--ink);
+}
+
+/* Inputs & Buttons */
+.input {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13.5px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.input:hover {
+  border-color: var(--border-strong);
+}
+
+.input:focus {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--focus-ring);
+}
+
+.input::placeholder {
+  color: var(--ink-muted);
+}
+
+.btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.btn-primary {
+  background: var(--primary-bg);
+  border-color: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-danger-ghost {
+  color: var(--danger);
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn-danger-ghost:hover {
+  background: var(--danger-soft);
+  border-color: transparent;
+}
+
+.btn-danger-solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger-solid:hover {
+  filter: brightness(0.92);
+}
+
+/* Manage View */
+.manage-form-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 8px;
+}
+
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.swatch-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch-label {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin-right: 2px;
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 99px;
+  border: 2px solid transparent;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s, border-color 0.12s;
+}
+
+.swatch:hover {
+  transform: scale(1.1);
+}
+
+.swatch.selected {
+  border-color: var(--ink);
+}
+
+.swatch-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 99px;
+}
+
+.form-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Manage List */
+.manage-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.manage-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  transition: background 0.12s, opacity 0.15s;
+}
+
+.manage-row:last-child {
+  border-bottom: none;
+}
+
+.manage-row.dragging {
+  opacity: 0.45;
+  background: var(--surface-subtle);
+}
+
+.manage-row.drag-over {
+  box-shadow: inset 0 2px 0 var(--ink);
+}
+
+.drag-handle {
+  color: var(--ink-muted);
+  cursor: grab;
+  display: grid;
+  place-items: center;
+  padding: 4px 2px;
+  flex-shrink: 0;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.drag-handle svg {
+  width: 14px;
+  height: 14px;
+}
+
+.manage-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.manage-email {
+  font-size: 13.5px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manage-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.mini-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-secondary);
+  transition: background 0.12s, color 0.12s;
+}
+
+.mini-btn:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.mini-btn.danger:hover:not(:disabled) {
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
+.mini-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
 }
 
-.tab {
-  border: 0;
-  padding: 9px 15px;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--muted);
-  font-weight: 650;
+.mini-btn svg {
+  width: 14px;
+  height: 14px;
 }
 
-.tab.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: var(--shadow);
-}
-
-.panel-header {
+/* Utility Bar (Backup / Restore) */
+.utility-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 17px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  flex-wrap: wrap;
 }
 
-h2 {
-  margin: 0;
-  font-size: 16px;
-}
-
-.count {
-  background: var(--panel2);
-  color: var(--muted);
-  border-radius: 99px;
-  padding: 5px 10px;
-  font-size: 12px;
-}
-
-.account-list,
-.manage-list {
-  display: grid;
-  gap: 10px;
-}
-
-.account {
+.utility-left {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 13px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  color: var(--text);
-  text-decoration: none;
-  transition: .15s;
-  min-width: 0;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.account:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: 0 5px 18px rgba(30,80,150,.08);
+/* Footer Hints */
+.footer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 0 2px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  flex-wrap: wrap;
 }
 
-.avatar {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
+.shortcuts-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hint-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hint-item .kbd {
+  font-size: 10px;
+  padding: 2px 5px;
+  min-width: auto;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 14, 16, 0.48);
+  backdrop-filter: blur(2px);
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-weight: 750;
+  padding: 20px;
+  z-index: 40;
+  animation: fadeIn 0.14s ease;
 }
 
-.account-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.email {
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-
-.hint {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 2px;
-}
-
-.open-icon {
-  color: var(--muted);
-  font-size: 19px;
-}
-
-.empty {
-  padding: 30px 15px;
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-  text-align: center;
-  color: var(--muted);
-}
-
-.empty strong {
-  display: block;
-  color: var(--text);
-  margin: 7px 0 3px;
-}
-
-.field {
-  display: grid;
-  gap: 7px;
-  margin: 14px 0;
-}
-
-label {
-  font-size: 13px;
-  font-weight: 650;
-}
-
-input {
-  width: 100%;
-  padding: 11px 12px;
-  border-radius: 10px;
+.modal {
+  width: min(400px, 100%);
+  background: var(--surface);
   border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-  outline: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  padding: 20px;
+  animation: scaleIn 0.15s ease;
 }
 
-input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(26,115,232,.12);
+.modal h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.form-row {
+.modal p {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.modal-actions {
   display: flex;
-  align-items: end;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.form-row .field {
-  flex: 1;
-  min-width: 0;
-}
-
-.manage-item {
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 14px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 7px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px;
+  gap: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 50;
+  max-width: calc(100% - 32px);
 }
 
-.manage-email {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: 14px;
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
 }
 
-.small-button {
-  border: 1px solid var(--border);
-  background: var(--panel2);
-  color: var(--text);
-  border-radius: 8px;
-  padding: 6px 9px;
-  white-space: nowrap;
-}
-
-.small-button:disabled {
-  opacity: .35;
-  cursor: not-allowed;
-}
-
-.note {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 15px;
-}
-
-.divider {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 22px 0;
-}
-
-.backup-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.backup-card {
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 14px;
-}
-
-.backup-card strong {
-  display: block;
-  font-size: 13px;
-  margin-bottom: 5px;
-}
-
-.backup-card p {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 0 0 12px;
-}
-
-.footer {
-  text-align: center;
-  margin-top: 18px;
-  color: var(--muted);
-  font-size: 12px;
+.toast-action {
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 2px 4px;
+  border-radius: 4px;
 }
 
 .hidden {
   display: none !important;
 }
 
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 22px;
-  transform: translate(-50%, 15px);
-  opacity: 0;
-  pointer-events: none;
-  background: #202124;
-  color: white;
-  padding: 10px 15px;
-  border-radius: 10px;
-  font-size: 13px;
-  transition: .2s;
-  z-index: 10;
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.97) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 @media (max-width: 560px) {
-  .container {
-    margin-top: 24px;
+  .shell {
+    padding: 24px 0 48px;
   }
 
-  .panel {
-    padding: 16px;
+  .topbar {
+    margin-bottom: 18px;
   }
 
-  .form-row {
-    display: block;
-  }
-
-  .form-row .field {
-    margin-bottom: 10px;
-  }
-
-  .backup-grid {
+  .form-grid {
     grid-template-columns: 1fr;
   }
 
-  .manage-item {
-    flex-wrap: wrap;
+  .quick-start-form {
+    flex-direction: column;
   }
 
-  .manage-email {
-    flex-basis: 100%;
+  .copy-btn {
+    opacity: 1;
+  }
+
+  .account-row .kbd {
+    display: none;
+  }
+
+  .shortcuts-hint {
+    display: none;
   }
 }
 </style>
 </head>
-
 <body>
 
-<main class="container">
-
-  <header class="header">
+<main class="shell">
+  <header class="topbar">
     <div class="brand">
-      <div class="logo">
-        <svg viewBox="0 0 48 48" fill="none">
-          <path d="M7 36V13l17 13 17-13v23"
-            stroke="#EA4335" stroke-width="5"
-            stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M7 14v22" stroke="#4285F4"
-            stroke-width="5" stroke-linecap="round"/>
-          <path d="M41 14v22" stroke="#34A853"
-            stroke-width="5" stroke-linecap="round"/>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 18V7.5L12 13.5L20 7.5V18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="7.5" r="2.1" fill="var(--brand)"/>
         </svg>
       </div>
-
-      <div>
-        <h1>Gmail Account Selector</h1>
-        <div class="subtitle">Chọn nhanh tài khoản Gmail</div>
+      <div class="brand-title">
+        <h1>Gmail</h1>
+        <span class="brand-count" id="accountCount">0</span>
       </div>
     </div>
 
-    <button class="icon-button" id="themeButton"
-      title="Đổi giao diện" aria-label="Đổi giao diện">☾</button>
+    <div class="topbar-controls">
+      <nav class="segmented" aria-label="Chế độ hiển thị">
+        <button type="button" class="seg-btn active" id="tabLauncher" aria-pressed="true">Mở nhanh</button>
+        <button type="button" class="seg-btn" id="tabManage" aria-pressed="false">Quản lý</button>
+      </nav>
+      <button type="button" class="icon-btn" id="themeToggle" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối"></button>
+    </div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab active" id="accountsTab">Tài khoản</button>
-    <button class="tab" id="settingsTab">Cấu hình</button>
-  </nav>
-
-  <!-- ACCOUNT VIEW -->
-  <section class="panel" id="accountsView">
-    <div class="panel-header">
-      <h2>Tài khoản Gmail</h2>
-      <span class="count" id="accountCount">0 tài khoản</span>
+  <!-- LAUNCHER VIEW -->
+  <section class="frame" id="launcherView" aria-label="Danh sách tài khoản Gmail">
+    <div class="search-bar hidden" id="searchBar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m20 20-3.5-3.5"/>
+      </svg>
+      <input
+        type="text"
+        class="search-input"
+        id="searchInput"
+        placeholder="Lọc theo email hoặc nhãn..."
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Lọc tài khoản Gmail">
+      <button type="button" class="search-clear hidden" id="searchClear" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <span class="kbd" id="searchKeyHint">/</span>
     </div>
 
-    <div class="account-list" id="accountList"></div>
-
-    <p class="note">
-      Click để mở tab hiện tại. Middle-click hoặc Ctrl/Cmd + click
-      để mở tab mới.
-    </p>
+    <div class="launcher-list" id="launcherList"></div>
   </section>
 
-  <!-- SETTINGS VIEW -->
-  <section class="panel hidden" id="settingsView">
-
-    <div class="panel-header">
-      <h2>Quản lý tài khoản</h2>
-      <span class="count">Lưu trên thiết bị này</span>
-    </div>
-
-    <form id="accountForm">
-      <div class="form-row">
-        <div class="field">
-          <label for="emailInput">Địa chỉ Gmail</label>
+  <!-- MANAGE VIEW -->
+  <section class="frame hidden" id="manageView" aria-label="Quản lý tài khoản Gmail">
+    <div class="manage-form-section">
+      <form id="accountForm" novalidate>
+        <div class="form-grid">
           <input
             type="email"
+            class="input"
             id="emailInput"
-            placeholder="example@gmail.com"
+            placeholder="ten@gmail.com"
             autocomplete="email"
+            aria-label="Địa chỉ Gmail"
             required>
+          <input
+            type="text"
+            class="input"
+            id="labelInput"
+            placeholder="Nhãn (tùy chọn)"
+            maxlength="24"
+            aria-label="Nhãn phân loại">
         </div>
 
-        <button class="button primary" id="saveButton" type="submit">
-          + Thêm
-        </button>
+        <div class="form-footer">
+          <div class="swatch-group" id="swatchGroup" role="radiogroup" aria-label="Màu nhận diện">
+            <span class="swatch-label">Màu</span>
+          </div>
 
-        <button class="button hidden" id="cancelButton" type="button">
-          Hủy
-        </button>
-      </div>
-
-      <input type="hidden" id="editingId">
-    </form>
+          <div class="form-buttons">
+            <button type="button" class="btn hidden" id="cancelEditBtn">Hủy</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">Thêm tài khoản</button>
+          </div>
+        </div>
+        <input type="hidden" id="editingId">
+      </form>
+    </div>
 
     <div class="manage-list" id="manageList"></div>
 
-    <p class="note">
-      Dùng nút ↑ ↓ để thay đổi thứ tự. Sửa hoặc xóa tại đây
-      không ảnh hưởng đến tài khoản Google.
-    </p>
-
-    <hr class="divider">
-
-    <div class="panel-header">
-      <h2>Sao lưu cấu hình</h2>
-    </div>
-
-    <div class="backup-grid">
-
-      <div class="backup-card">
-        <strong>Xuất bản sao lưu</strong>
-        <p>Tải danh sách tài khoản thành file JSON.</p>
-        <button class="button" id="exportButton">
-          ↓ Xuất JSON
+    <div class="utility-bar">
+      <div class="utility-left">
+        <button type="button" class="btn" id="exportBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Xuất JSON
         </button>
+        <button type="button" class="btn" id="importBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Nhập JSON
+        </button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
       </div>
 
-      <div class="backup-card">
-        <strong>Khôi phục cấu hình</strong>
-        <p>Nhập file JSON đã xuất trước đó.</p>
-        <button class="button" id="importButton">
-          ↑ Nhập JSON
-        </button>
-        <input type="file" id="importFile"
-          accept=".json,application/json" class="hidden">
-      </div>
-
+      <button type="button" class="btn btn-danger-ghost hidden" id="clearAllBtn">Xóa tất cả</button>
     </div>
-
-    <p class="note">
-      Danh sách email chỉ lưu trong localStorage của trình duyệt.
-      Không có máy chủ nào nhận danh sách email của bạn.
-      Hãy sao lưu trước khi xóa dữ liệu trình duyệt hoặc đổi domain.
-    </p>
-
   </section>
 
-  <div class="footer">
-    Không lưu mật khẩu, cookie hoặc thông tin đăng nhập Google.
-  </div>
-
+  <footer class="footer-meta">
+    <div class="shortcuts-hint" id="shortcutsHint">
+      <span class="hint-item"><span class="kbd">1–9</span> mở nhanh</span>
+      <span class="hint-item"><span class="kbd">/</span> tìm</span>
+      <span class="hint-item">Middle-click mở tab mới</span>
+    </div>
+    <span>Lưu cục bộ · Không thu thập dữ liệu</span>
+  </footer>
 </main>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- IN-PAGE MODAL -->
+<div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <button type="button" class="toast-action hidden" id="toastAction"></button>
+</div>
 
 <script>
 "use strict";
 
-/* =========================================
-   STORAGE
-========================================= */
-
+/* =========================================================
+   CONFIG & PALETTE
+========================================================= */
 const STORAGE_KEY = "gmail-selector.accounts.v1";
 const THEME_KEY = "gmail-selector.theme.v1";
 
+const PALETTE = [
+  { id: "slate",  dot: "#475569", lightBg: "#f1f5f9", lightInk: "#334155", darkBg: "#1e293b", darkInk: "#cbd5e1" },
+  { id: "red",    dot: "#d93025", lightBg: "#fef2f2", lightInk: "#b91c1c", darkBg: "#331a1a", darkInk: "#fca5a5" },
+  { id: "amber",  dot: "#d97706", lightBg: "#fffbeb", lightInk: "#b45309", darkBg: "#332412", darkInk: "#fcd34d" },
+  { id: "green",  dot: "#15803d", lightBg: "#f0fdf4", lightInk: "#166534", darkBg: "#132a1c", darkInk: "#86efac" },
+  { id: "blue",   dot: "#2563eb", lightBg: "#eff6ff", lightInk: "#1d4ed8", darkBg: "#172542", darkInk: "#93c5fd" },
+  { id: "violet", dot: "#7c3aed", lightBg: "#f5f3ff", lightInk: "#6d28d9", darkBg: "#271c42", darkInk: "#c4b5fd" }
+];
+
+const SAMPLE_ACCOUNTS = [
+  { email: "minh.nguyen@gmail.com", label: "Cá nhân", color: "slate" },
+  { email: "minh.work@studio.io", label: "Công việc", color: "blue" },
+  { email: "billing.team@gmail.com", label: "Hóa đơn", color: "amber" }
+];
+
+const ICONS = {
+  sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  arrow: `<svg class="open-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>`,
+  grip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/></svg>`,
+  up: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>`,
+  down: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+  mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`
+};
+
+/* =========================================================
+   STATE
+========================================================= */
 const $ = id => document.getElementById(id);
 
 let accounts = loadAccounts();
+let currentView = "launcher";
+let searchQuery = "";
+let selectedColor = PALETTE[0].id;
 let toastTimer = null;
+let lastDeleted = null;
+let dragSourceId = null;
 
+/* =========================================================
+   STORAGE & HELPERS
+========================================================= */
 function createId() {
-  if (crypto.randomUUID) return crypto.randomUUID();
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
 
-  return Date.now().toString(36) +
-    Math.random().toString(36).slice(2);
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function getPaletteEntry(colorId) {
+  return PALETTE.find(c => c.id === colorId) || PALETTE[0];
 }
 
 function loadAccounts() {
   try {
-    const data = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data = JSON.parse(raw || "[]");
     if (!Array.isArray(data)) return [];
-
     const seen = new Set();
-
     return data
-      .filter(item =>
-        item &&
-        typeof item.email === "string" &&
-        isValidEmail(item.email)
-      )
+      .filter(item => item && typeof item.email === "string" && isValidEmail(item.email.trim()))
       .map(item => ({
         id: String(item.id || createId()),
-        email: item.email.trim().toLowerCase()
+        email: item.email.trim().toLowerCase(),
+        label: typeof item.label === "string" ? item.label.trim().slice(0, 24) : "",
+        color: getPaletteEntry(item.color).id
       }))
       .filter(item => {
         if (seen.has(item.email)) return false;
-
         seen.add(item.email);
         return true;
       });
-
-  } catch (error) {
-    console.error("Không đọc được localStorage:", error);
+  } catch {
     return [];
   }
 }
 
 function saveAccounts() {
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(accounts)
-    );
-
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
     return true;
-
-  } catch (error) {
-    console.error("Không thể lưu dữ liệu:", error);
-    showToast("Không thể lưu dữ liệu trình duyệt.");
+  } catch {
+    showToast("Không thể lưu vào trình duyệt.");
     return false;
   }
-}
-
-/* =========================================
-   HELPERS
-========================================= */
-
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-function showToast(message) {
-  const toast = $("toast");
-
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2400);
 }
 
 function gmailUrl(email) {
   const url = new URL("https://mail.google.com/mail/");
   url.searchParams.set("authuser", email);
-
   return url.toString();
 }
 
-function initials(email) {
-  return email.split("@")[0].slice(0, 2).toUpperCase();
+function getInitials(email) {
+  const local = email.split("@")[0] || "";
+  const parts = local.split(/[._-]+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return local.slice(0, 2).toUpperCase();
 }
 
-function makeElement(tag, className, text) {
-  const element = document.createElement(tag);
-
-  if (className) element.className = className;
-  if (text !== undefined) element.textContent = text;
-
-  return element;
+function isDarkTheme() {
+  return document.documentElement.dataset.theme === "dark";
 }
 
-/* =========================================
-   RENDER ACCOUNT SELECTOR
-========================================= */
+function applyAvatarStyle(el, colorId) {
+  const palette = getPaletteEntry(colorId);
+  if (isDarkTheme()) {
+    el.style.background = palette.darkBg;
+    el.style.color = palette.darkInk;
+  } else {
+    el.style.background = palette.lightBg;
+    el.style.color = palette.lightInk;
+  }
+}
 
-function renderAccounts() {
-  const list = $("accountList");
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/* =========================================================
+   TOAST & MODAL
+========================================================= */
+function showToast(message, actionLabel, onAction) {
+  const toast = $("toast");
+  const textEl = $("toastText");
+  const actionEl = $("toastAction");
+
+  textEl.textContent = message;
+
+  if (actionLabel && typeof onAction === "function") {
+    actionEl.textContent = actionLabel;
+    actionEl.classList.remove("hidden");
+    actionEl.onclick = () => {
+      hideToast();
+      onAction();
+    };
+  } else {
+    actionEl.classList.add("hidden");
+    actionEl.onclick = null;
+  }
+
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, actionLabel ? 5000 : 2400);
+}
+
+function hideToast() {
+  $("toast").classList.remove("show");
+  clearTimeout(toastTimer);
+}
+
+function openModal({ title, body, actions }) {
+  $("modalTitle").textContent = title;
+  $("modalBody").textContent = body;
+  const actionsWrap = $("modalActions");
+  actionsWrap.replaceChildren();
+
+  actions.forEach(act => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn " + (act.variant || "");
+    btn.textContent = act.label;
+    btn.addEventListener("click", () => {
+      closeModal();
+      if (act.onClick) act.onClick();
+    });
+    actionsWrap.append(btn);
+  });
+
+  $("modalBackdrop").classList.remove("hidden");
+}
+
+function closeModal() {
+  $("modalBackdrop").classList.add("hidden");
+}
+
+$("modalBackdrop").addEventListener("click", event => {
+  if (event.target === $("modalBackdrop")) closeModal();
+});
+
+/* =========================================================
+   RENDERING
+========================================================= */
+function getFilteredAccounts() {
+  const q = searchQuery.trim().toLowerCase();
+  if (!q) return accounts;
+  return accounts.filter(acc =>
+    acc.email.includes(q) || (acc.label && acc.label.toLowerCase().includes(q))
+  );
+}
+
+function renderSwatches() {
+  const group = $("swatchGroup");
+  group.replaceChildren();
+
+  const label = document.createElement("span");
+  label.className = "swatch-label";
+  label.textContent = "Màu";
+  group.append(label);
+
+  PALETTE.forEach(item => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "swatch" + (item.id === selectedColor ? " selected" : "");
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(item.id === selectedColor));
+    btn.setAttribute("aria-label", `Màu ${item.id}`);
+
+    const inner = document.createElement("span");
+    inner.className = "swatch-inner";
+    inner.style.background = item.dot;
+    btn.append(inner);
+
+    btn.addEventListener("click", () => {
+      selectedColor = item.id;
+      renderSwatches();
+    });
+
+    group.append(btn);
+  });
+}
+
+function renderLauncher() {
+  const list = $("launcherList");
+  const searchBar = $("searchBar");
+  const searchClear = $("searchClear");
+  const searchKeyHint = $("searchKeyHint");
 
   list.replaceChildren();
+  $("accountCount").textContent = String(accounts.length);
 
-  $("accountCount").textContent =
-    `${accounts.length} tài khoản`;
+  const showSearch = accounts.length >= 3 || searchQuery.length > 0;
+  searchBar.classList.toggle("hidden", !showSearch);
+  searchClear.classList.toggle("hidden", searchQuery.length === 0);
+  searchKeyHint.classList.toggle("hidden", searchQuery.length > 0);
 
   if (accounts.length === 0) {
-    const empty = makeElement("div", "empty");
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
 
-    empty.append(
-      makeElement("div", "", "✉️"),
-      makeElement("strong", "", "Chưa có tài khoản nào"),
-      makeElement(
-        "div",
-        "",
-        "Vào mục Cấu hình để thêm Gmail đầu tiên."
-      )
-    );
+    const icon = document.createElement("div");
+    icon.className = "empty-icon";
+    icon.innerHTML = ICONS.mail;
 
+    const title = document.createElement("h2");
+    title.className = "empty-title";
+    title.textContent = "Chưa có tài khoản Gmail";
+
+    const desc = document.createElement("p");
+    desc.className = "empty-desc";
+    desc.textContent = "Thêm địa chỉ Gmail để mở hộp thư chỉ với một cú click hoặc phím tắt 1–9.";
+
+    const form = document.createElement("form");
+    form.className = "quick-start-form";
+    form.noValidate = true;
+
+    const input = document.createElement("input");
+    input.type = "email";
+    input.className = "input";
+    input.placeholder = "example@gmail.com";
+    input.autocomplete = "email";
+    input.setAttribute("aria-label", "Thêm Gmail đầu tiên");
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "submit";
+    addBtn.className = "btn btn-primary";
+    addBtn.textContent = "Thêm ngay";
+
+    form.append(input, addBtn);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const email = input.value.trim().toLowerCase();
+      if (!isValidEmail(email)) {
+        showToast("Địa chỉ email chưa hợp lệ.");
+        input.focus();
+        return;
+      }
+      accounts.push({ id: createId(), email, label: "", color: PALETTE[0].id });
+      if (saveAccounts()) {
+        render();
+        showToast("Đã thêm tài khoản.");
+      }
+    });
+
+    const sampleBtn = document.createElement("button");
+    sampleBtn.type = "button";
+    sampleBtn.className = "text-link-btn";
+    sampleBtn.textContent = "Dùng thử với 3 tài khoản mẫu";
+    sampleBtn.addEventListener("click", () => {
+      accounts = SAMPLE_ACCOUNTS.map(s => ({ id: createId(), ...s }));
+      if (saveAccounts()) {
+        render();
+        showToast("Đã nạp 3 tài khoản mẫu.");
+      }
+    });
+
+    empty.append(icon, title, desc, form, sampleBtn);
     list.append(empty);
     return;
   }
 
-  accounts.forEach(account => {
-    /*
-      Dùng thẻ <a> thực sự thay vì tự xử lý click.
-      Trình duyệt tự hỗ trợ middle-click,
-      Ctrl-click và Cmd-click để mở tab mới.
-    */
+  const filtered = getFilteredAccounts();
 
-    const link = makeElement("a", "account");
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    const title = document.createElement("p");
+    title.className = "empty-title";
+    title.textContent = "Không tìm thấy tài khoản phù hợp";
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "text-link-btn";
+    clearBtn.textContent = "Xóa bộ lọc";
+    clearBtn.addEventListener("click", () => {
+      searchQuery = "";
+      $("searchInput").value = "";
+      renderLauncher();
+    });
+    empty.append(title, clearBtn);
+    list.append(empty);
+    return;
+  }
+
+  filtered.forEach((account, index) => {
+    const link = document.createElement("a");
+    link.className = "account-row";
     link.href = gmailUrl(account.email);
+    link.setAttribute("aria-label", `Mở Gmail ${account.email}`);
 
-    link.setAttribute(
-      "aria-label",
-      `Mở Gmail ${account.email}`
-    );
+    const avatar = document.createElement("span");
+    avatar.className = "dot-avatar";
+    avatar.textContent = getInitials(account.email);
+    applyAvatarStyle(avatar, account.color);
 
-    const avatar = makeElement(
-      "span",
-      "avatar",
-      initials(account.email)
-    );
+    const meta = document.createElement("span");
+    meta.className = "account-meta";
 
-    const info = makeElement("span", "account-info");
+    const emailLine = document.createElement("span");
+    emailLine.className = "email-line";
 
-    info.append(
-      makeElement("span", "email", account.email),
-      makeElement("span", "hint", "Mở Gmail")
-    );
+    const emailSpan = document.createElement("span");
+    emailSpan.className = "email-text";
+    const [localPart, domainPart] = account.email.split("@");
+    emailSpan.append(document.createTextNode(localPart));
+    if (domainPart) {
+      const dom = document.createElement("span");
+      dom.className = "email-domain";
+      dom.textContent = "@" + domainPart;
+      emailSpan.append(dom);
+    }
 
-    link.append(
-      avatar,
-      info,
-      makeElement("span", "open-icon", "↗")
-    );
+    emailLine.append(emailSpan);
 
+    if (account.label) {
+      const tag = document.createElement("span");
+      tag.className = "label-tag";
+      tag.textContent = account.label;
+      emailLine.append(tag);
+    }
+
+    meta.append(emailLine);
+
+    const actions = document.createElement("span");
+    actions.className = "row-actions";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "copy-btn";
+    copyBtn.title = "Sao chép địa chỉ email";
+    copyBtn.setAttribute("aria-label", `Sao chép ${account.email}`);
+    copyBtn.innerHTML = ICONS.copy;
+    copyBtn.addEventListener("click", async event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const ok = await copyText(account.email);
+      showToast(ok ? `Đã sao chép ${account.email}` : "Không thể sao chép.");
+    });
+
+    actions.append(copyBtn);
+
+    if (index < 9) {
+      const keyBadge = document.createElement("span");
+      keyBadge.className = "kbd";
+      keyBadge.textContent = String(index + 1);
+      keyBadge.setAttribute("aria-hidden", "true");
+      actions.append(keyBadge);
+    }
+
+    const arrowWrap = document.createElement("span");
+    arrowWrap.innerHTML = ICONS.arrow;
+    actions.append(arrowWrap.firstElementChild);
+
+    link.append(avatar, meta, actions);
     list.append(link);
   });
 }
 
-/* =========================================
-   RENDER SETTINGS
-========================================= */
-
-function renderManageList() {
+function renderManage() {
   const list = $("manageList");
-
   list.replaceChildren();
+  $("clearAllBtn").classList.toggle("hidden", accounts.length === 0);
 
   if (accounts.length === 0) {
-    list.append(
-      makeElement("div", "empty", "Danh sách đang trống.")
-    );
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    const desc = document.createElement("p");
+    desc.className = "empty-desc";
+    desc.style.marginBottom = "0";
+    desc.textContent = "Chưa có tài khoản nào trong danh sách.";
+    empty.append(desc);
+    list.append(empty);
     return;
   }
 
   accounts.forEach((account, index) => {
-    const row = makeElement("div", "manage-item");
+    const row = document.createElement("div");
+    row.className = "manage-row";
+    row.draggable = true;
+    row.dataset.id = account.id;
 
-    row.append(
-      makeElement("span", "manage-email", account.email)
-    );
+    row.addEventListener("dragstart", event => {
+      dragSourceId = account.id;
+      row.classList.add("dragging");
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", account.id);
+      }
+    });
 
-    const up = createActionButton(
-      "↑", "up", account.id, "Di chuyển lên"
-    );
+    row.addEventListener("dragover", event => {
+      event.preventDefault();
+      if (dragSourceId && dragSourceId !== account.id) {
+        row.classList.add("drag-over");
+      }
+    });
 
-    const down = createActionButton(
-      "↓", "down", account.id, "Di chuyển xuống"
-    );
+    row.addEventListener("dragleave", () => {
+      row.classList.remove("drag-over");
+    });
 
-    const edit = createActionButton(
-      "Sửa", "edit", account.id, "Sửa tài khoản"
-    );
+    row.addEventListener("drop", event => {
+      event.preventDefault();
+      row.classList.remove("drag-over");
+      if (!dragSourceId || dragSourceId === account.id) return;
+      const fromIdx = accounts.findIndex(a => a.id === dragSourceId);
+      const toIdx = accounts.findIndex(a => a.id === account.id);
+      if (fromIdx < 0 || toIdx < 0) return;
+      const [moved] = accounts.splice(fromIdx, 1);
+      accounts.splice(toIdx, 0, moved);
+      saveAccounts();
+      render();
+    });
 
-    const remove = createActionButton(
-      "Xóa", "delete", account.id, "Xóa tài khoản"
-    );
+    row.addEventListener("dragend", () => {
+      dragSourceId = null;
+      row.classList.remove("dragging");
+      list.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+    });
 
-    remove.style.color = "var(--danger)";
+    const grip = document.createElement("span");
+    grip.className = "drag-handle";
+    grip.title = "Kéo để sắp xếp";
+    grip.innerHTML = ICONS.grip;
 
-    up.disabled = index === 0;
-    down.disabled = index === accounts.length - 1;
+    const avatar = document.createElement("span");
+    avatar.className = "dot-avatar";
+    avatar.textContent = getInitials(account.email);
+    applyAvatarStyle(avatar, account.color);
 
-    row.append(up, down, edit, remove);
+    const info = document.createElement("div");
+    info.className = "manage-info";
+
+    const emailEl = document.createElement("span");
+    emailEl.className = "manage-email";
+    emailEl.textContent = account.email;
+    info.append(emailEl);
+
+    if (account.label) {
+      const tag = document.createElement("span");
+      tag.className = "label-tag";
+      tag.textContent = account.label;
+      info.append(tag);
+    }
+
+    const controls = document.createElement("div");
+    controls.className = "manage-controls";
+
+    const upBtn = makeMiniBtn(ICONS.up, "up", account.id, "Đưa lên");
+    upBtn.disabled = index === 0;
+
+    const downBtn = makeMiniBtn(ICONS.down, "down", account.id, "Đưa xuống");
+    downBtn.disabled = index === accounts.length - 1;
+
+    const editBtn = makeMiniBtn(ICONS.edit, "edit", account.id, "Chỉnh sửa");
+    const delBtn = makeMiniBtn(ICONS.trash, "delete", account.id, "Xóa");
+    delBtn.classList.add("danger");
+
+    controls.append(upBtn, downBtn, editBtn, delBtn);
+    row.append(grip, avatar, info, controls);
     list.append(row);
   });
 }
 
-function createActionButton(label, action, id, title) {
-  const button = makeElement(
-    "button",
-    "small-button",
-    label
-  );
-
-  button.type = "button";
-  button.dataset.action = action;
-  button.dataset.id = id;
-  button.title = title;
-
-  return button;
+function makeMiniBtn(svgHtml, action, id, title) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "mini-btn";
+  btn.dataset.action = action;
+  btn.dataset.id = id;
+  btn.title = title;
+  btn.setAttribute("aria-label", title);
+  btn.innerHTML = svgHtml;
+  return btn;
 }
 
 function render() {
-  renderAccounts();
-  renderManageList();
+  renderSwatches();
+  renderLauncher();
+  renderManage();
 }
 
-/* =========================================
-   NAVIGATION
-========================================= */
+/* =========================================================
+   NAVIGATION & SEARCH
+========================================================= */
+function setView(view) {
+  currentView = view;
+  const isLauncher = view === "launcher";
 
-function showView(view) {
-  const isAccounts = view === "accounts";
+  $("launcherView").classList.toggle("hidden", !isLauncher);
+  $("manageView").classList.toggle("hidden", isLauncher);
 
-  $("accountsView").classList.toggle(
-    "hidden", !isAccounts
-  );
+  $("tabLauncher").classList.toggle("active", isLauncher);
+  $("tabLauncher").setAttribute("aria-pressed", String(isLauncher));
 
-  $("settingsView").classList.toggle(
-    "hidden", isAccounts
-  );
+  $("tabManage").classList.toggle("active", !isLauncher);
+  $("tabManage").setAttribute("aria-pressed", String(!isLauncher));
 
-  $("accountsTab").classList.toggle(
-    "active", isAccounts
-  );
+  $("shortcutsHint").style.visibility = isLauncher ? "visible" : "hidden";
 
-  $("settingsTab").classList.toggle(
-    "active", !isAccounts
-  );
+  if (!isLauncher) {
+    $("emailInput").focus();
+  }
 }
 
-$("accountsTab").addEventListener("click", () => {
-  showView("accounts");
+$("tabLauncher").addEventListener("click", () => setView("launcher"));
+$("tabManage").addEventListener("click", () => setView("manage"));
+
+$("searchInput").addEventListener("input", event => {
+  searchQuery = event.target.value;
+  renderLauncher();
 });
 
-$("settingsTab").addEventListener("click", () => {
-  showView("settings");
+$("searchClear").addEventListener("click", () => {
+  searchQuery = "";
+  $("searchInput").value = "";
+  $("searchInput").focus();
+  renderLauncher();
 });
 
-/* =========================================
-   ADD / EDIT ACCOUNT
-========================================= */
+/* =========================================================
+   ADD / EDIT / DELETE / REORDER
+========================================================= */
+function resetForm() {
+  $("emailInput").value = "";
+  $("labelInput").value = "";
+  $("editingId").value = "";
+  selectedColor = PALETTE[0].id;
+  $("submitBtn").textContent = "Thêm tài khoản";
+  $("cancelEditBtn").classList.add("hidden");
+  renderSwatches();
+}
+
+$("cancelEditBtn").addEventListener("click", resetForm);
 
 $("accountForm").addEventListener("submit", event => {
   event.preventDefault();
 
-  const email = $("emailInput").value
-    .trim()
-    .toLowerCase();
-
+  const email = $("emailInput").value.trim().toLowerCase();
+  const label = $("labelInput").value.trim().slice(0, 24);
   const editingId = $("editingId").value;
 
   if (!isValidEmail(email)) {
     showToast("Địa chỉ email chưa hợp lệ.");
+    $("emailInput").focus();
     return;
   }
 
-  const duplicate = accounts.some(account =>
-    account.email === email &&
-    account.id !== editingId
-  );
-
+  const duplicate = accounts.some(acc => acc.email === email && acc.id !== editingId);
   if (duplicate) {
-    showToast("Email này đã tồn tại.");
+    showToast("Email này đã có trong danh sách.");
+    $("emailInput").focus();
     return;
   }
 
   if (editingId) {
-    const account = accounts.find(
-      item => item.id === editingId
-    );
-
-    if (account) account.email = email;
-
-    showToast("Đã cập nhật tài khoản.");
-
+    const target = accounts.find(acc => acc.id === editingId);
+    if (target) {
+      target.email = email;
+      target.label = label;
+      target.color = selectedColor;
+    }
+    if (saveAccounts()) {
+      resetForm();
+      render();
+      showToast("Đã cập nhật tài khoản.");
+    }
   } else {
     accounts.push({
       id: createId(),
-      email
+      email,
+      label,
+      color: selectedColor
     });
-
-    showToast("Đã thêm tài khoản.");
-  }
-
-  if (saveAccounts()) {
-    resetForm();
-    render();
+    if (saveAccounts()) {
+      resetForm();
+      render();
+      showToast("Đã thêm tài khoản.");
+    }
   }
 });
 
-function resetForm() {
-  $("emailInput").value = "";
-  $("editingId").value = "";
-
-  $("saveButton").textContent = "+ Thêm";
-  $("cancelButton").classList.add("hidden");
-}
-
-$("cancelButton").addEventListener("click", resetForm);
-
-/* =========================================
-   EDIT / DELETE / REORDER
-========================================= */
-
 $("manageList").addEventListener("click", event => {
-  const button = event.target.closest(
-    "button[data-action]"
-  );
+  const btn = event.target.closest("button[data-action]");
+  if (!btn) return;
 
-  if (!button) return;
-
-  const id = button.dataset.id;
-
-  const index = accounts.findIndex(
-    account => account.id === id
-  );
-
+  const id = btn.dataset.id;
+  const action = btn.dataset.action;
+  const index = accounts.findIndex(acc => acc.id === id);
   if (index < 0) return;
 
-  const action = button.dataset.action;
-
   if (action === "edit") {
-    $("emailInput").value = accounts[index].email;
-    $("editingId").value = accounts[index].id;
-
-    $("saveButton").textContent = "Lưu";
-    $("cancelButton").classList.remove("hidden");
-
+    const acc = accounts[index];
+    $("emailInput").value = acc.email;
+    $("labelInput").value = acc.label || "";
+    $("editingId").value = acc.id;
+    selectedColor = getPaletteEntry(acc.color).id;
+    $("submitBtn").textContent = "Lưu thay đổi";
+    $("cancelEditBtn").classList.remove("hidden");
+    renderSwatches();
     $("emailInput").focus();
-
     return;
   }
 
   if (action === "delete") {
-    const email = accounts[index].email;
-
-    if (!confirm(`Xóa ${email} khỏi danh sách?`)) {
-      return;
-    }
-
+    const removed = accounts[index];
+    lastDeleted = { account: removed, index };
     accounts.splice(index, 1);
+
+    if ($("editingId").value === id) resetForm();
 
     saveAccounts();
     render();
 
-    showToast("Đã xóa tài khoản.");
-    resetForm();
-
+    showToast(`Đã xóa ${removed.email}`, "Hoàn tác", () => {
+      if (!lastDeleted) return;
+      const exists = accounts.some(a => a.email === lastDeleted.account.email);
+      if (!exists) {
+        const insertAt = Math.min(lastDeleted.index, accounts.length);
+        accounts.splice(insertAt, 0, lastDeleted.account);
+        saveAccounts();
+        render();
+        showToast("Đã khôi phục tài khoản.");
+      }
+      lastDeleted = null;
+    });
     return;
   }
 
   if (action === "up" && index > 0) {
-    [accounts[index - 1], accounts[index]] =
-      [accounts[index], accounts[index - 1]];
+    [accounts[index - 1], accounts[index]] = [accounts[index], accounts[index - 1]];
+    saveAccounts();
+    render();
   }
 
   if (action === "down" && index < accounts.length - 1) {
-    [accounts[index + 1], accounts[index]] =
-      [accounts[index], accounts[index + 1]];
+    [accounts[index + 1], accounts[index]] = [accounts[index], accounts[index + 1]];
+    saveAccounts();
+    render();
   }
-
-  saveAccounts();
-  render();
 });
 
-/* =========================================
-   EXPORT BACKUP
-========================================= */
+$("clearAllBtn").addEventListener("click", () => {
+  openModal({
+    title: "Xóa toàn bộ danh sách?",
+    body: `Thao tác này sẽ xóa ${accounts.length} tài khoản đã lưu trên trình duyệt này. Tài khoản Google của bạn không bị ảnh hưởng.`,
+    actions: [
+      { label: "Hủy" },
+      {
+        label: "Xóa tất cả",
+        variant: "btn-danger-solid",
+        onClick: () => {
+          const snapshot = accounts.slice();
+          accounts = [];
+          resetForm();
+          saveAccounts();
+          render();
+          showToast("Đã xóa toàn bộ danh sách.", "Hoàn tác", () => {
+            accounts = snapshot;
+            saveAccounts();
+            render();
+            showToast("Đã khôi phục danh sách.");
+          });
+        }
+      }
+    ]
+  });
+});
 
-$("exportButton").addEventListener("click", () => {
+/* =========================================================
+   EXPORT / IMPORT JSON
+========================================================= */
+$("exportBtn").addEventListener("click", () => {
   const backup = {
     app: "Gmail Account Selector",
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
-    accounts: accounts.map(account => ({
-      email: account.email
+    accounts: accounts.map(({ email, label, color }) => ({
+      email,
+      ...(label ? { label } : {}),
+      ...(color && color !== "slate" ? { color } : {})
     }))
   };
 
-  const blob = new Blob(
-    [JSON.stringify(backup, null, 2)],
-    { type: "application/json" }
-  );
-
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
-
   const link = document.createElement("a");
-
   link.href = url;
   link.download = "gmail-accounts-backup.json";
-
   document.body.append(link);
   link.click();
   link.remove();
-
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-  showToast("Đã xuất file sao lưu.");
+  showToast("Đã xuất file sao lưu JSON.");
 });
 
-/* =========================================
-   IMPORT BACKUP
-========================================= */
-
-$("importButton").addEventListener("click", () => {
+$("importBtn").addEventListener("click", () => {
   $("importFile").click();
 });
 
 $("importFile").addEventListener("change", async event => {
   const file = event.target.files[0];
-
+  event.target.value = "";
   if (!file) return;
 
   try {
     const raw = await file.text();
-    const data = JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    const sourceList = Array.isArray(parsed) ? parsed : parsed && parsed.accounts;
 
-    const imported = Array.isArray(data)
-      ? data
-      : data.accounts;
-
-    if (!Array.isArray(imported)) {
-      throw new Error("Invalid backup format");
+    if (!Array.isArray(sourceList)) {
+      throw new Error("Invalid format");
     }
 
-    const emails = [];
     const seen = new Set();
+    const incoming = [];
 
-    for (const item of imported) {
-      const email = String(item.email || "")
-        .trim()
-        .toLowerCase();
-
-      if (!isValidEmail(email)) continue;
-
-      if (seen.has(email)) continue;
-
+    for (const item of sourceList) {
+      const rawEmail = typeof item === "string" ? item : item && item.email;
+      const email = String(rawEmail || "").trim().toLowerCase();
+      if (!isValidEmail(email) || seen.has(email)) continue;
       seen.add(email);
-      emails.push(email);
+      incoming.push({
+        id: createId(),
+        email,
+        label: typeof item.label === "string" ? item.label.trim().slice(0, 24) : "",
+        color: getPaletteEntry(item.color).id
+      });
     }
 
-    if (!confirm(
-      `Khôi phục ${emails.length} tài khoản?\n\n` +
-      "Danh sách hiện tại sẽ được thay thế."
-    )) {
+    if (incoming.length === 0) {
+      showToast("Không tìm thấy địa chỉ email hợp lệ trong file.");
       return;
     }
 
-    const previousAccounts = accounts;
-
-    accounts = emails.map(email => ({
-      id: createId(),
-      email
-    }));
-
-    if (!saveAccounts()) {
-      accounts = previousAccounts;
+    if (accounts.length === 0) {
+      accounts = incoming;
+      if (saveAccounts()) {
+        resetForm();
+        render();
+        showToast(`Đã nhập ${incoming.length} tài khoản.`);
+      }
       return;
     }
 
-    resetForm();
-    render();
-
-    showToast("Đã khôi phục cấu hình.");
-
-  } catch (error) {
-    console.error(error);
+    openModal({
+      title: `Nhập ${incoming.length} tài khoản`,
+      body: "Bạn muốn gộp thêm vào danh sách hiện tại hay thay thế toàn bộ danh sách cũ?",
+      actions: [
+        { label: "Hủy" },
+        {
+          label: "Gộp thêm",
+          onClick: () => {
+            const existingEmails = new Set(accounts.map(a => a.email));
+            const added = incoming.filter(a => !existingEmails.has(a.email));
+            accounts = accounts.concat(added);
+            if (saveAccounts()) {
+              resetForm();
+              render();
+              showToast(`Đã thêm ${added.length} tài khoản mới.`);
+            }
+          }
+        },
+        {
+          label: "Thay thế",
+          variant: "btn-primary",
+          onClick: () => {
+            accounts = incoming;
+            if (saveAccounts()) {
+              resetForm();
+              render();
+              showToast(`Đã thay thế bằng ${incoming.length} tài khoản.`);
+            }
+          }
+        }
+      ]
+    });
+  } catch {
     showToast("File JSON không đúng định dạng.");
-  } finally {
-    event.target.value = "";
   }
 });
 
-/* =========================================
-   DARK / LIGHT THEME
-========================================= */
+/* =========================================================
+   KEYBOARD SHORTCUTS
+========================================================= */
+document.addEventListener("keydown", event => {
+  const modalOpen = !$("modalBackdrop").classList.contains("hidden");
+  if (event.key === "Escape") {
+    if (modalOpen) {
+      closeModal();
+      return;
+    }
+    if (document.activeElement === $("searchInput")) {
+      searchQuery = "";
+      $("searchInput").value = "";
+      $("searchInput").blur();
+      renderLauncher();
+      return;
+    }
+    if (currentView === "manage" && $("editingId").value) {
+      resetForm();
+    }
+    return;
+  }
 
+  if (modalOpen) return;
+
+  const tag = (event.target && event.target.tagName) || "";
+  const isTyping = tag === "INPUT" || tag === "TEXTAREA" || event.target.isContentEditable;
+
+  if (isTyping) {
+    if (event.key === "Enter" && event.target === $("searchInput") && currentView === "launcher") {
+      const firstRow = $("launcherList").querySelector(".account-row");
+      if (firstRow) {
+        event.preventDefault();
+        window.open(firstRow.href, event.metaKey || event.ctrlKey ? "_blank" : "_self");
+      }
+    }
+    return;
+  }
+
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+  if (event.key === "/" && currentView === "launcher" && !$("searchBar").classList.contains("hidden")) {
+    event.preventDefault();
+    $("searchInput").focus();
+    return;
+  }
+
+  if (currentView === "launcher" && /^[1-9]$/.test(event.key)) {
+    const idx = Number(event.key) - 1;
+    const filtered = getFilteredAccounts();
+    if (filtered[idx]) {
+      event.preventDefault();
+      window.location.href = gmailUrl(filtered[idx].email);
+    }
+  }
+});
+
+/* =========================================================
+   THEME
+========================================================= */
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-
-  $("themeButton").textContent =
-    theme === "dark" ? "☀" : "☾";
-
-  localStorage.setItem(THEME_KEY, theme);
-}
-
-function initializeTheme() {
-  let theme;
-
+  $("themeToggle").innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
+  $("themeColorMeta").setAttribute("content", theme === "dark" ? "#0e0e10" : "#f7f6f3");
   try {
-    theme = localStorage.getItem(THEME_KEY);
+    localStorage.setItem(THEME_KEY, theme);
   } catch {
-    theme = null;
+    // Ignore storage restriction
   }
-
-  if (!theme) {
-    theme = window.matchMedia(
-      "(prefers-color-scheme: dark)"
-    ).matches ? "dark" : "light";
-  }
-
-  applyTheme(theme);
+  render();
 }
 
-$("themeButton").addEventListener("click", () => {
-  const current =
-    document.documentElement.dataset.theme;
+function initTheme() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME_KEY);
+  } catch {
+    saved = null;
+  }
+  if (saved !== "light" && saved !== "dark") {
+    saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+  applyTheme(saved);
+}
 
-  applyTheme(current === "dark" ? "light" : "dark");
+$("themeToggle").addEventListener("click", () => {
+  applyTheme(isDarkTheme() ? "light" : "dark");
 });
 
-/* =========================================
-   INITIALIZE
-========================================= */
-
-initializeTheme();
-render();
-
+/* =========================================================
+   INIT
+========================================================= */
+initTheme();
 </script>
 </body>
 </html>
